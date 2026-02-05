@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BTX Notebook — 100 Doenças (Brasil)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --card:#111f38;
+      --ink:#e9f0ff;
+      --muted:#a8b6d6;
+      --line:rgba(255,255,255,.08);
+      --accent:#2f7dff;
+      --accent2:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --shadow: 0 18px 45px rgba(0,0,0,.35);
+      --r:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 600px at 25% 0%, rgba(47,125,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 85% 10%, rgba(34,197,94,.12), transparent 55%),
+                  var(--bg);
+      color:var(--ink);
+    }
+    .app{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      min-height:100vh;
+    }
+    .sidebar{
+      border-right:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      padding:18px;
+      position:sticky; top:0; height:100vh; overflow:auto;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+      padding:14px 14px; border:1px solid var(--line);
+      border-radius:var(--r);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+    }
+    .logo{
+      width:44px; height:44px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(47,125,255,.9), rgba(34,197,94,.7));
+      display:grid; place-items:center; font-weight:900;
+      letter-spacing:.5px;
+    }
+    .brand h1{font-size:16px; margin:0}
+    .brand p{margin:2px 0 0; font-size:12px; color:var(--muted)}
+    .tools{
+      margin-top:14px;
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background: rgba(255,255,255,.02);
+    }
+    .row{display:flex; gap:10px}
+    .row + .row{margin-top:10px}
+    input, select, textarea, button{
+      font-family:inherit;
+      color:var(--ink);
+    }
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius:14px;
+      padding:10px 12px;
+      outline:none;
+    }
+    textarea{
+      min-height:120px;
+      resize:vertical;
+      line-height:1.35;
+      font-size:14px;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding:10px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.15s;
+      font-weight:600;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(47,125,255,.35)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(47,125,255,.95), rgba(47,125,255,.55));
+      border-color: rgba(47,125,255,.55);
+    }
+    .btn.good{
+      background: linear-gradient(135deg, rgba(34,197,94,.9), rgba(34,197,94,.5));
+      border-color: rgba(34,197,94,.55);
+    }
+    .btn.warn{
+      background: linear-gradient(135deg, rgba(245,158,11,.85), rgba(245,158,11,.45));
+      border-color: rgba(245,158,11,.55);
+    }
+    .btn.danger{
+      background: linear-gradient(135deg, rgba(239,68,68,.85), rgba(239,68,68,.45));
+      border-color: rgba(239,68,68,.55);
+    }
+    .hint{
+      margin-top:10px; font-size:12px; color:var(--muted);
+      line-height:1.35;
+    }
+    .list{
+      margin-top:14px;
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      overflow:hidden;
+      background: rgba(255,255,255,.02);
+    }
+    .listHeader{
+      padding:10px 12px;
+      border-bottom:1px solid var(--line);
+      display:flex; justify-content:space-between; align-items:center;
+      background: rgba(255,255,255,.02);
+    }
+    .count{font-size:12px; color:var(--muted)}
+    .items{max-height: calc(100vh - 360px); overflow:auto}
+    .item{
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+      cursor:pointer;
+      transition:.12s;
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .item:hover{background: rgba(47,125,255,.08)}
+    .item.active{background: rgba(47,125,255,.16)}
+    .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--muted);
+      background: rgba(255,255,255,.02);
+      white-space:nowrap;
+    }
+    .itemTitle{font-weight:700; font-size:13px; margin:0}
+    .itemSub{margin:3px 0 0; font-size:12px; color:var(--muted)}
+    .main{
+      padding:18px;
+      overflow:auto;
+    }
+    .card{
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+      padding:16px;
+      max-width: 980px;
+    }
+    .topbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-bottom:12px;
+    }
+    .titleWrap{
+      display:flex; align-items:center; gap:12px;
+    }
+    .bigTitle{
+      font-size:18px; margin:0;
+    }
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      font-size:12px; color:var(--muted);
+    }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:12px;
+    }
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      .sidebar{position:relative; height:auto}
+      .grid{grid-template-columns:1fr}
+      .items{max-height: 420px}
+    }
+    .section h3{
+      margin:0 0 8px;
+      font-size:14px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:3px;
+      background: rgba(47,125,255,.95);
+      box-shadow: 0 0 0 4px rgba(47,125,255,.12);
+    }
+    .dot.g{background: rgba(34,197,94,.95); box-shadow: 0 0 0 4px rgba(34,197,94,.12)}
+    .dot.w{background: rgba(245,158,11,.95); box-shadow: 0 0 0 4px rgba(245,158,11,.12)}
+    .dot.r{background: rgba(239,68,68,.95); box-shadow: 0 0 0 4px rgba(239,68,68,.12)}
+    .footerActions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:14px;
+    }
+    .small{
+      font-family: var(--mono);
+      font-size:12px;
+      color: var(--muted);
+    }
+    .kbd{
+      font-family: var(--mono);
+      font-size:12px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+    }
+    .toast{
+      position:fixed;
+      bottom:18px; right:18px;
+      padding:12px 14px;
+      border-radius:16px;
+      background: rgba(17,31,56,.95);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      display:none;
+      max-width: 340px;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">BTX</div>
+        <div>
+          <h1>BTX Notebook</h1>
+          <p>Notebook clínico — 100 doenças (Brasil)</p>
+        </div>
+      </div>
+
+      <div class="tools">
+        <div class="row">
+          <input id="q" placeholder="Buscar doença… (ex: hipertensão, dengue)" />
+        </div>
+        <div class="row">
+          <select id="cat">
+            <option value="">Todas as categorias</option>
+            <option>Cardiovascular</option>
+            <option>Respiratório</option>
+            <option>Gastrointestinal/Hepático</option>
+            <option>Geniturinário</option>
+            <option>Endócrino/Metabólico</option>
+            <option>Infeccioso</option>
+            <option>Neurológico</option>
+            <option>Saúde mental</option>
+            <option>Ortopedia/Reumato</option>
+            <option>Oncologia</option>
+            <option>Gineco/Obstetrícia</option>
+            <option>Oftalmo/ORL</option>
+            <option>Odontologia</option>
+            <option>Dermato</option>
+            <option>Hematologia</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="btnNew">+ Nova doença</button>
+          <button class="btn" id="btnPrint">Imprimir</button>
+        </div>
+        <div class="row">
+          <button class="btn good" id="btnExport">Exportar JSON</button>
+          <button class="btn warn" id="btnImport">Importar JSON</button>
+        </div>
+        <div class="row">
+          <button class="btn danger" id="btnReset">Reset (padrão)</button>
+        </div>
+
+        <div class="hint">
+          Dicas rápidas:
+          <div>• Salva sozinho (no seu navegador).</div>
+          <div>• <span class="kbd">Ctrl</span> + <span class="kbd">F</span> também funciona, mas a busca aqui é melhor.</div>
+          <div>• Exporta JSON pra você “versionar” e nunca perder.</div>
+        </div>
+      </div>
+
+      <div class="list">
+        <div class="listHeader">
+          <div style="font-weight:800">Doenças</div>
+          <div class="count" id="count">0</div>
+        </div>
+        <div class="items" id="items"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="card" id="editorCard">
+        <div class="topbar">
+          <div class="titleWrap">
+            <div style="width:10px;height:10px;border-radius:4px;background:rgba(47,125,255,.95)"></div>
+            <div>
+              <h2 class="bigTitle" id="edTitle">Selecione uma doença</h2>
+              <div class="meta">
+                <span class="pill">BTX Notebook</span>
+                <span class="pill" id="edCat">—</span>
+                <span class="pill small" id="edId">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" style="margin:0">
+            <button class="btn" id="btnDup">Duplicar</button>
+            <button class="btn danger" id="btnDel">Excluir</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label class="small">Nome da doença</label>
+            <input id="name" placeholder="Ex: Hipertensão arterial sistêmica" />
+          </div>
+          <div>
+            <label class="small">Categoria</label>
+            <select id="category">
+              <option>Cardiovascular</option>
+              <option>Respiratório</option>
+              <option>Gastrointestinal/Hepático</option>
+              <option>Geniturinário</option>
+              <option>Endócrino/Metabólico</option>
+              <option>Infeccioso</option>
+              <option>Neurológico</option>
+              <option>Saúde mental</option>
+              <option>Ortopedia/Reumato</option>
+              <option>Oncologia</option>
+              <option>Gineco/Obstetrícia</option>
+              <option>Oftalmo/ORL</option>
+              <option>Odontologia</option>
+              <option>Dermato</option>
+              <option>Hematologia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="section">
+            <h3><span class="dot"></span>Fisiopatologia</h3>
+            <textarea id="path" placeholder="Mecanismo principal, fatores de risco, como a doença se desenvolve…"></textarea>
+          </div>
+          <div class="section">
+            <h3><span class="dot g"></span>Manifestações clínicas</h3>
+            <textarea id="clin" placeholder="Sinais e sintomas típicos, alarmes, complicações…"></textarea>
+          </div>
+          <div class="section">
+            <h3><span class="dot w"></span>Diagnóstico</h3>
+            <textarea id="diag" placeholder="Critérios, exames, diferenciais, gravidade…"></textarea>
+          </div>
+          <div class="section">
+            <h3><span class="dot r"></span>Tratamento</h3>
+            <textarea id="treat" placeholder="Medidas gerais, 1ª linha, alternativas, quando referenciar…"></textarea>
+          </div>
+        </div>
+
+        <div class="footerActions">
+          <button class="btn primary" id="btnSave">Salvar agora</button>
+          <button class="btn" id="btnClear">Limpar campos</button>
+          <div class="small" id="lastSaved">—</div>
+        </div>
+
+        <div class="hint">
+          Aviso clínico: isso aqui é um “notebook” de apoio e estudo. Para conduta real, sempre checar protocolo vigente
+          (MS/secretarias/sociedades) e contexto do paciente.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**********************
+     * BTX NOTEBOOK — CORE
+     **********************/
+    const LS_KEY = "BTX_NOTEBOOK_V1";
+    const nowISO = () => new Date().toISOString();
+    const uid = () => "btx_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+
+    function toast(msg){
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => t.style.display = "none", 2200);
+    }
+
+    // 30 doenças já preenchidas (conteúdo-base). As outras ficam prontas pra você completar.
+    const SEED = [
+      // Cardiovascular
+      {
+        id: uid(),
+        name: "Hipertensão arterial sistêmica (HAS)",
+        category: "Cardiovascular",
+        path: "Doença crônica multifatorial: aumento sustentado da PA por interação genética + estilo de vida (sal, sedentarismo, álcool), disfunção endotelial, ativação simpática e do sistema renina-angiotensina-aldosterona. Leva a remodelamento vascular e cardíaco (HVE) e dano progressivo a órgãos-alvo (rim, cérebro, retina).",
+        clin: "Frequentemente assintomática. Pode cursar com cefaleia, tontura, zumbido, palpitações. Complicações: AVC, IAM, IC, DRC, dissecção aórtica, retinopatia. Sinais de gravidade: sintomas neurológicos, dor torácica, dispneia aguda, edema agudo de pulmão, alteração de consciência.",
+        diag: "Medidas repetidas em momentos diferentes; confirmar com MAPA/MRPA quando possível. Classificar estágio/risco e pesquisar lesão de órgão-alvo. Avaliar: glicemia/HbA1c, lipidograma, creatinina/eTFG, K+, EAS, ECG (± eco), fundo de olho conforme acesso.",
+        treat: "Mudanças de estilo de vida (sal, peso, atividade física, álcool, sono). Terapia farmacológica conforme estágio/risco: diurético tiazídico (ou similar), IECA/BRAs, bloqueador de canal de cálcio; muitas vezes em combinação. Metas individualizadas (idoso/fraqueza/comorbidades). Encaminhar se suspeita de secundária, resistente ou complicações."
+      },
+      {
+        id: uid(),
+        name: "Diabetes mellitus tipo 2 (DM2)",
+        category: "Endócrino/Metabólico",
+        path: "Resistência à insulina + disfunção progressiva de célula beta. Associado a obesidade visceral, inflamação crônica de baixo grau e alteração de incretinas. Hiperglicemia crônica causa lesão microvascular (retina, rim, nervos) e macrovascular (aterosclerose).",
+        clin: "Pode ser silencioso. Sintomas: poliúria, polidipsia, perda de peso, visão turva, infecções recorrentes, fadiga. Complicações: neuropatia, pé diabético, nefropatia, retinopatia, DAC/AVC. Alarmes: vômitos, desidratação, rebaixamento, dispneia (cetoacidose/estado hiperosmolar).",
+        diag: "Critérios laboratoriais: glicemia jejum, TOTG, HbA1c conforme padrão; repetir se assintomático. Rastrear complicações: fundo de olho, albuminúria/creatinina, eTFG, exame dos pés, PA e lipídios.",
+        treat: "Estilo de vida (dieta, atividade, peso) + metformina quando indicada. Escalonar conforme HbA1c/comorbidades (GLP-1 RA, iSGLT2, DPP4, sulfonilureias, insulina). Priorizar proteção CV/renal em alto risco (iSGLT2/GLP-1). Tratar fatores associados: HAS, dislipidemia, cessar tabaco."
+      },
+      {
+        id: uid(),
+        name: "Dislipidemia",
+        category: "Endócrino/Metabólico",
+        path: "Elevação de LDL e/ou triglicerídeos e/ou redução de HDL por dieta, obesidade, resistência insulínica, hipotireoidismo, genética. LDL elevado promove aterogênese (placa, inflamação e instabilidade).",
+        clin: "Geralmente assintomática. Pode haver xantomas em dislipidemias familiares. Principal risco é cardiovascular (IAM/AVC) a longo prazo.",
+        diag: "Lipidograma em jejum ou não (conforme protocolo). Estratificar risco cardiovascular e metas de LDL. Investigar causas secundárias (DM, hipotireoidismo, nefrose, álcool, fármacos).",
+        treat: "Dieta, perda de peso, atividade física. Estatinas como base (redução de LDL). Considerar ezetimiba/inibidores PCSK9 em alto risco/metas não atingidas. Hipertrigliceridemia grave: reduzir álcool/açúcar e considerar fibrato/ômega-3 conforme contexto."
+      },
+      {
+        id: uid(),
+        name: "Obesidade",
+        category: "Endócrino/Metabólico",
+        path: "Doença crônica: balanço energético positivo sustentado + fatores genéticos, ambiente obesogênico, sono, estresse e neuro-hormônios (leptina/ghrelina). Aumenta resistência insulínica, inflamação e risco cardiometabólico.",
+        clin: "IMC elevado e/ou adiposidade central. Comorbidades frequentes: HAS, DM2, apneia do sono, esteatose hepática, osteoartrose, refluxo, depressão.",
+        diag: "IMC, circunferência abdominal, avaliação de comorbidades e risco. Exames conforme clínica (glicemia/HbA1c, lipídios, TSH quando suspeita, função hepática).",
+        treat: "Intervenção de estilo de vida estruturada (nutrição + atividade + sono). Medicamentos antiobesidade quando indicado. Cirurgia bariátrica em casos selecionados (IMC alto + comorbidades), com acompanhamento multiprofissional."
+      },
+      {
+        id: uid(),
+        name: "Doença arterial coronariana (angina estável)",
+        category: "Cardiovascular",
+        path: "Aterosclerose coronariana com estenose fixa reduz oferta de O2 ao miocárdio durante esforço. Placa com inflamação crônica; risco aumentado por HAS, tabagismo, dislipidemia, DM.",
+        clin: "Dor/pressão retroesternal aos esforços, melhora com repouso/nitrato; pode irradiar para braço/mandíbula. Alarmes: dor em repouso, sudorese fria, síncope, dispneia intensa (pensar SCA).",
+        diag: "Avaliação clínica + ECG. Testes provocativos (teste ergométrico) ou imagem conforme risco. Estratificar risco e investigar causas alternativas de dor torácica.",
+        treat: "Controle agressivo de fatores de risco. Antianginosos (beta-bloqueador, BCC, nitratos), antiagregante e estatina conforme indicação. Revascularização quando sintomas refratários ou anatomia de alto risco."
+      },
+      {
+        id: uid(),
+        name: "Insuficiência cardíaca (IC)",
+        category: "Cardiovascular",
+        path: "Síndrome final de múltiplas cardiopatias: disfunção sistólica e/ou diastólica. Ativação neuro-hormonal (SRAA/simpático) causa retenção hídrica e remodelamento.",
+        clin: "Dispneia aos esforços, ortopneia, DPN, fadiga, edema MMII, ganho de peso. Congestão: estertores, turgência jugular, hepatomegalia. Alarmes: edema agudo de pulmão, hipotensão, síncope, dor torácica.",
+        diag: "Clínica + BNP/NT-proBNP quando disponível, RX tórax, ECG, ecocardiograma para FE e etiologia. Avaliar gatilhos (infecção, IAM, arritmia, adesão).",
+        treat: "Diurético para congestão. Terapia modificadora (conforme FE): IECA/BRAs/ARNI, beta-bloqueador, antagonista mineralocorticoide, iSGLT2. Educação (peso diário, sal, adesão). Encaminhar se refratária/etiologia complexa."
+      },
+      {
+        id: uid(),
+        name: "Fibrilação atrial (FA)",
+        category: "Cardiovascular",
+        path: "Arritmia supraventricular por atividade elétrica desorganizada nos átrios; associada a HAS, valvopatias, idade, apneia do sono, tireotoxicose. A estase atrial aumenta risco tromboembólico (AVC).",
+        clin: "Palpitações, dispneia, fadiga, tontura; pode ser assintomática. Alarmes: instabilidade hemodinâmica, dor torácica, síncope.",
+        diag: "ECG confirma (ausência de ondas P + irregularidade). Avaliar causa/precipitantes e risco tromboembólico (scores) e hemorrágico; ecocardiograma para estrutura/valvas.",
+        treat: "Controle de frequência (beta-bloq/BCC) ou ritmo (selecionado). Anticoagulação conforme risco tromboembólico. Tratar causas (tireoide, apneia, HAS). Encaminhar casos complexos."
+      },
+
+      // Respiratório
+      {
+        id: uid(),
+        name: "Asma",
+        category: "Respiratório",
+        path: "Inflamação crônica de vias aéreas com hiperresponsividade brônquica e broncoconstrição reversível. Envolve eosinófilos/Th2 em muitos fenótipo; gatilhos: alérgenos, vírus, exercício, fumaça.",
+        clin: "Sibilância, dispneia, tosse (noite/manhã), aperto torácico, variabilidade. Crise grave: fala entrecortada, uso de musculatura acessória, saturação baixa, sonolência.",
+        diag: "Clínica + espirometria com reversibilidade (quando possível). Pico de fluxo pode ajudar. Avaliar controle e fatores desencadeantes.",
+        treat: "Base: corticosteroide inalatório (CI). Associar broncodilatador de longa ação conforme etapa. SABA para alívio; em crise, broncodilatador + corticoide sistêmico se moderada/grave. Educação e técnica inalatória são metade do tratamento."
+      },
+      {
+        id: uid(),
+        name: "DPOC",
+        category: "Respiratório",
+        path: "Inflamação e destruição de vias aéreas e parênquima (enfisema) com limitação persistente do fluxo aéreo. Principal causa: tabagismo; também biomassa.",
+        clin: "Dispneia progressiva, tosse crônica, expectoração. Exacerbações: piora aguda de dispneia/escarrro, febre pode ocorrer. Alarmes: cianose, confusão, insuficiência respiratória.",
+        diag: "Espirometria com obstrução não totalmente reversível (quando possível). Avaliar gravidade, exacerbações e comorbidades.",
+        treat: "Cessar tabagismo (mais impactante). Broncodilatadores de longa ação, reabilitação pulmonar, vacinas. Exacerbação: broncodilatador, corticoide sistêmico, antibiótico quando indicado, oxigênio com alvo e considerar VNI."
+      },
+      {
+        id: uid(),
+        name: "Pneumonia adquirida na comunidade (PAC)",
+        category: "Respiratório",
+        path: "Infecção do parênquima pulmonar por bactérias/vírus (p.ex. pneumococo, influenza). Inflamação alveolar gera consolidação e troca gasosa prejudicada.",
+        clin: "Febre, tosse, expectoração, dor pleurítica, dispneia. Idoso pode ter confusão/queda. Gravidade: hipotensão, taquipneia, hipoxemia, rebaixamento, cianose.",
+        diag: "Clínica + RX tórax quando possível. Oximetria é essencial. Exames laboratoriais conforme gravidade. Estratificar necessidade de internação.",
+        treat: "Antibiótico empírico conforme cenário e gravidade + suporte (hidratação, antitérmico, oxigênio se necessário). Reavaliar em 48–72h. Encaminhar/internar se critérios de gravidade."
+      },
+
+      // Gastro/Hepático
+      {
+        id: uid(),
+        name: "Doença do refluxo gastroesofágico (DRGE)",
+        category: "Gastrointestinal/Hepático",
+        path: "Incompetência do esfíncter esofagiano inferior e/ou hérnia hiatal levando a refluxo ácido. Exposição mucosa causa inflamação e sintomas.",
+        clin: "Pirose, regurgitação, dor retroesternal pós-prandial; tosse crônica/rouquidão podem ocorrer. Alarmes: disfagia progressiva, emagrecimento, vômitos persistentes, sangramento.",
+        diag: "Clínico na maioria. Endoscopia se sinais de alarme, refratário, idade/risco. Considerar diagnóstico diferencial (cardíaco!).",
+        treat: "Medidas: evitar gatilhos, refeições menores, elevar cabeceira, perda de peso. IBP por tempo definido e desmame; manter menor dose efetiva quando necessário. Encaminhar se alarme/refratário."
+      },
+      {
+        id: uid(),
+        name: "Gastroenterite aguda",
+        category: "Gastrointestinal/Hepático",
+        path: "Infecção/irritação do TGI por vírus/bactérias/toxinas, levando a secreção intestinal aumentada e diarreia; risco principal é desidratação.",
+        clin: "Diarreia, náuseas, vômitos, cólica, febre baixa. Alarmes: sangue nas fezes, desidratação, letargia, dor intensa, febre alta, imunossupressão, extremos de idade.",
+        diag: "Clínico. Coprocultura/parasitológico em casos selecionados (sangue, grave, prolongado, surtos). Avaliar sinais vitais e hidratação.",
+        treat: "Reidratação oral (ou IV se grave), dieta conforme tolerância. Antibiótico só em indicações específicas. Orientar sinais de alarme e retorno."
+      },
+      {
+        id: uid(),
+        name: "Esteatose hepática associada à disfunção metabólica (MASLD/NAFLD)",
+        category: "Gastrointestinal/Hepático",
+        path: "Acúmulo de gordura hepática relacionado a resistência insulínica e obesidade; pode evoluir para inflamação (esteato-hepatite), fibrose, cirrose.",
+        clin: "Geralmente assintomática; fadiga/desconforto em hipocôndrio direito às vezes. Associada a síndrome metabólica.",
+        diag: "Aumento de transaminases (nem sempre), USG com esteatose. Avaliar fibrose com escores (FIB-4 etc.) e encaminhar se suspeita de fibrose avançada.",
+        treat: "Perda de peso, atividade física, controle de DM2/dislipidemia. Evitar álcool excessivo. Monitorar e estratificar risco; encaminhar hepatologia se fibrose avançada."
+      },
+
+      // Geniturinário
+      {
+        id: uid(),
+        name: "Infecção do trato urinário (cistite não complicada)",
+        category: "Geniturinário",
+        path: "Ascensão bacteriana (geralmente E. coli) à bexiga. Fatores: atividade sexual, alterações anatômicas, espermicida, pós-menopausa.",
+        clin: "Disúria, polaciúria, urgência, dor suprapúbica. Sem febre alta e sem dor lombar significativa (senão pensar pielo). Alarmes: gestante, homem, imunossuprimido, sinais sistêmicos.",
+        diag: "Clínico em mulher típica. EAS pode ajudar (leucócitos/nitrito). Urocultura em recorrência, gestante, complicadas, falha terapêutica.",
+        treat: "Antibiótico conforme protocolo local e perfil de resistência + analgesia e hidratação. Reavaliar se piora/sem resposta. Orientar sinais de pielonefrite."
+      },
+      {
+        id: uid(),
+        name: "Pielonefrite aguda",
+        category: "Geniturinário",
+        path: "Infecção do trato urinário alto com acometimento renal; risco de bacteremia. Pode ocorrer por obstrução, refluxo ou fatores complicadores.",
+        clin: "Febre, calafrios, dor lombar, náuseas/vômitos, mal-estar; pode ter sintomas urinários. Alarmes: hipotensão, confusão, gestação, obstrução, sepse.",
+        diag: "Clínica + EAS e urocultura. Avaliar função renal e sinais de gravidade. Imagem se suspeita de obstrução/abscesso, homem, recorrência, imunossupressão.",
+        treat: "Antibiótico sistêmico (oral ou IV conforme gravidade) + hidratação. Internar se grave, gestante, vômitos incoercíveis, sepse ou complicadores."
+      },
+      {
+        id: uid(),
+        name: "Nefrolitíase (cálculo renal)",
+        category: "Geniturinário",
+        path: "Supersaturação urinária com formação de cristais (oxalato/cálcio, ácido úrico etc.). Fatores: baixa ingesta hídrica, dieta, alterações metabólicas, pH urinário.",
+        clin: "Cólica renal intensa (flanco→virilha), hematúria, náuseas/vômitos. Alarmes: febre (obstrução infectada), anúria, rim único, insuficiência renal, dor intratável.",
+        diag: "Clínica + EAS. Imagem (TC sem contraste ou USG conforme acesso). Avaliar complicações e tamanho/localização.",
+        treat: "Analgesia, hidratação guiada por tolerância, antiemético. Terapia expulsiva em casos selecionados e acompanhamento. Urologia urgente se obstrução infectada, rim único, IRA, grande/impactado."
+      },
+      {
+        id: uid(),
+        name: "Hiperplasia prostática benigna (HPB)",
+        category: "Geniturinário",
+        path: "Crescimento benigno da próstata mediado por andrógenos com obstrução infravesical progressiva.",
+        clin: "Jato fraco, hesitação, noctúria, urgência, sensação de esvaziamento incompleto. Complicações: retenção urinária, ITU recorrente, hidronefrose.",
+        diag: "Clínica + toque retal, questionários de sintomas, avaliação de complicações (EAS/creatinina). PSA conforme contexto e rastreio compartilhado.",
+        treat: "Medidas comportamentais. Alfabloqueador para sintomas; inibidor da 5-alfa-redutase em próstata aumentada. Encaminhar se retenção, hematúria recorrente, complicações ou falha."
+      },
+
+      // Infeccioso
+      {
+        id: uid(),
+        name: "Dengue",
+        category: "Infeccioso",
+        path: "Arbovirose por vírus dengue (Aedes). A fase crítica pode cursar com aumento de permeabilidade capilar e risco de choque/hemorragia; risco maior em reinfecção por sorotipo diferente.",
+        clin: "Febre alta, mialgia, cefaleia, dor retro-orbitária, exantema, náuseas. Sinais de alarme: dor abdominal intensa, vômitos persistentes, sangramento, letargia/irritabilidade, hipotensão, hepatomegalia, aumento de hematócrito com queda de plaquetas.",
+        diag: "Clínico-epidemiológico. Testes (NS1/PCR nos primeiros dias; sorologia depois) conforme disponibilidade. Monitorar hemograma/hematócrito e sinais de alarme.",
+        treat: "Hidratação é o núcleo do manejo. Analgesia/antitérmico seguros (evitar AAS/anti-inflamatórios). Classificar risco e orientar retorno. Internar se sinais de alarme/choque/sangramento importante."
+      },
+      {
+        id: uid(),
+        name: "Chikungunya",
+        category: "Infeccioso",
+        path: "Arbovirose (Aedes) com tropismo por tecido músculo-esquelético; pode causar artralgia prolongada por inflamação persistente.",
+        clin: "Febre, poliartralgia intensa, edema articular, exantema, fadiga. Pode cronificar dor articular. Alarmes: extremos de idade, comorbidades, sinais neurológicos.",
+        diag: "Clínico-epidemiológico; testes conforme fase (PCR inicial; sorologia posterior).",
+        treat: "Hidratação e analgesia. Manejo da artralgia aguda e reabilitação; casos persistentes podem precisar de abordagem reumatológica."
+      },
+      {
+        id: uid(),
+        name: "COVID-19",
+        category: "Infeccioso",
+        path: "Infecção por SARS-CoV-2 com espectro de vias aéreas superiores a pneumonia e inflamação sistêmica; risco maior em idosos e comorbidades.",
+        clin: "Febre, tosse, odinofagia, coriza, mialgia, fadiga; pode haver dispneia. Alarmes: saturação baixa, desconforto respiratório, confusão, dor torácica persistente.",
+        diag: "Testes rápidos/RT-PCR conforme fase e disponibilidade. Avaliar gravidade com sinais vitais e oximetria. Considerar imagem em dispneia/gravidade.",
+        treat: "Suporte e isolamento conforme orientação local. Oxigênio se hipoxemia. Antivirais/terapias específicas conforme critérios vigentes. Avaliar risco e comorbidades."
+      },
+      {
+        id: uid(),
+        name: "Influenza (gripe)",
+        category: "Infeccioso",
+        path: "Infecção viral respiratória com potencial para pneumonia viral e bacteriana secundária, especialmente em grupos de risco.",
+        clin: "Início súbito de febre, mialgia, tosse, prostração. Alarmes: dispneia, hipoxemia, desidratação, piora após melhora (pneumonia bacteriana).",
+        diag: "Clínico em sazonalidade; testes quando disponíveis em casos graves/risco.",
+        treat: "Suporte. Antiviral em casos indicados (especialmente risco e precoce). Vacinação é prevenção principal."
+      },
+      {
+        id: uid(),
+        name: "Tuberculose pulmonar",
+        category: "Infeccioso",
+        path: "Mycobacterium tuberculosis; transmissão aérea. Pode permanecer latente e reativar. Granulomas e cavitações em casos avançados.",
+        clin: "Tosse >3 semanas, expectoração, hemoptise, febre vespertina, sudorese noturna, perda de peso. Alarmes: dispneia intensa, hemoptise volumosa, sinais de gravidade.",
+        diag: "Baciloscopia, teste rápido molecular, cultura quando disponível; RX tórax auxilia. Notificação e investigação de contatos.",
+        treat: "Esquema combinado conforme protocolo vigente com acompanhamento e adesão (TDO quando indicado). Avaliar efeitos adversos e coinfecções (HIV)."
+      },
+      {
+        id: uid(),
+        name: "HIV/Aids",
+        category: "Infeccioso",
+        path: "Infecção crônica por HIV com depleção de linfócitos CD4 e imunodeficiência progressiva sem tratamento; aumenta infecções oportunistas e neoplasias.",
+        clin: "Fase aguda: síndrome gripal, linfadenopatia. Crônico: assintomático por anos. Aids: infecções oportunistas, perda ponderal, febre prolongada.",
+        diag: "Testes rápidos/algoritmo confirmatório. Estadiar com CD4/carga viral quando disponível e rastrear ISTs e comorbidades.",
+        treat: "Terapia antirretroviral (TARV) contínua + prevenção combinada. Tratar e prevenir infecções oportunistas conforme CD4. Aconselhamento e acompanhamento."
+      },
+      {
+        id: uid(),
+        name: "Sífilis",
+        category: "Infeccioso",
+        path: "Infecção por Treponema pallidum; evolução por fases (primária, secundária, latente, terciária) e transmissão vertical na gestação.",
+        clin: "Primária: cancro duro. Secundária: exantema (inclusive palmas/plantas), condiloma plano, sintomas sistêmicos. Tardia: neurossífilis, cardiovascular, gomas.",
+        diag: "Testes treponêmicos e não-treponêmicos (VDRL/RPR) conforme protocolo; rastreio na gestação é essencial.",
+        treat: "Penicilina benzatina conforme estágio; neurossífilis requer esquema específico. Tratar parceiros e notificar/acompanhar títulos."
+      },
+
+      // Neuro / Mental
+      {
+        id: uid(),
+        name: "AVC isquêmico",
+        category: "Neurológico",
+        path: "Oclusão arterial cerebral (trombo/êmbolo) causando isquemia e necrose. Principais fatores: HAS, FA, DM, dislipidemia, tabagismo.",
+        clin: "Déficit focal súbito: fraqueza facial/braço/perna, afasia, disartria, perda visual, ataxia. Tempo é cérebro. Alarmes: rebaixamento, piora rápida.",
+        diag: "Clínica + imagem (TC/RM) urgente para diferenciar hemorrágico e avaliar trombólise. Glicemia e sinais vitais imediatos.",
+        treat: "Atendimento emergencial (SAMU). Considerar trombólise/trombectomia conforme janela e critérios. Controle de PA/glicemia, antiagregante/anticoagulação conforme causa, reabilitação e prevenção secundária."
+      },
+      {
+        id: uid(),
+        name: "Epilepsia",
+        category: "Neurológico",
+        path: "Predisposição a crises epilépticas recorrentes por hiperexcitabilidade neuronal. Pode ser focal/generalizada; causas estruturais, genéticas, metabólicas.",
+        clin: "Crises motoras, sensoriais, alterações de consciência; pós-ictal com sonolência/confusão. Status epilepticus é emergência.",
+        diag: "História clínica detalhada + EEG quando disponível + neuroimagem em casos selecionados. Diferenciar síncope, psicogênica, hipoglicemia.",
+        treat: "Antiepiléptico conforme tipo de crise e perfil do paciente. Educação (sono, álcool, adesão). Encaminhar se refratária, suspeita estrutural, eventos frequentes."
+      },
+      {
+        id: uid(),
+        name: "Enxaqueca",
+        category: "Neurológico",
+        path: "Distúrbio neurovascular com ativação trigeminovascular e sensibilização central. Pode haver aura. Gatilhos: sono, jejum, estresse, ciclo menstrual.",
+        clin: "Cefaleia pulsátil, unilateral, com náuseas, fotofobia, fonofobia; piora com atividade. Alarmes (red flags): início súbito ‘pior da vida’, déficit neurológico persistente, febre/rigidez nucal, câncer/imunossupressão.",
+        diag: "Clínico. Investigar sinais de alarme e cefaleias secundárias quando presentes.",
+        treat: "Crise: analgésico/antiemético e, em casos selecionados, triptano. Prevenção se frequente/incapacitante (betabloq, anticonvulsivante, antidepressivo etc.) + higiene do sono e gatilhos."
+      },
+      {
+        id: uid(),
+        name: "Depressão",
+        category: "Saúde mental",
+        path: "Transtorno multifatorial com alterações neuroquímicas, inflamatórias e de circuitos de humor; forte componente psicossocial. Pode ser episódico e recorrente.",
+        clin: "Humor deprimido e/ou anedonia, alterações de sono/apetite, fadiga, culpa, dificuldade de concentração, ideação suicida. Alarmes: risco suicida, psicose, catatonia, incapacidade grave.",
+        diag: "Clínico com critérios e avaliação de gravidade. Rastrear bipolaridade, uso de substâncias e causas clínicas (ex.: hipotireoidismo) conforme contexto.",
+        treat: "Psicoterapia e intervenções de estilo de vida. Antidepressivos em moderada/grave, com acompanhamento e plano de segurança. Encaminhar urgência em risco suicida/psicose."
+      },
+      {
+        id: uid(),
+        name: "Transtorno de ansiedade generalizada (TAG)",
+        category: "Saúde mental",
+        path: "Hiperatividade de circuitos de ameaça e preocupação excessiva sustentada; interage com estresse crônico e fatores temperamentais.",
+        clin: "Preocupação excessiva, inquietação, tensão muscular, irritabilidade, insônia, sintomas autonômicos. Alarmes: risco suicida, uso de substâncias, comorbidades graves.",
+        diag: "Clínico, avaliando duração e impacto funcional. Diferenciar de causas orgânicas (tireoide, arritmias) quando suspeitas.",
+        treat: "Psicoterapia (TCC) + higiene do sono e atividade. ISRS/IRSN em casos moderados/graves. Benzodiazepínicos só com muita cautela e por curto período quando indicado."
+      },
+
+      // Ortopedia/Reumato
+      {
+        id: uid(),
+        name: "Lombalgia inespecífica",
+        category: "Ortopedia/Reumato",
+        path: "Dor mecânica por sobrecarga muscular/ligamentar e degeneração discal; na maioria sem lesão estrutural grave.",
+        clin: "Dor lombar sem déficits neurológicos importantes. Red flags: perda de força/progressão, retenção urinária/anestesia em sela, febre, trauma importante, câncer, perda de peso.",
+        diag: "Clínico. Imagem apenas se red flags, trauma, suspeita infecciosa/neoplásica ou persistência refratária com sinais neurológicos.",
+        treat: "Manter atividade, analgesia conforme necessidade, calor local, fisioterapia/exercícios. Evitar repouso prolongado. Encaminhar se red flags."
+      },
+      {
+        id: uid(),
+        name: "Osteoartrose",
+        category: "Ortopedia/Reumato",
+        path: "Degeneração da cartilagem e alterações ósseas subcondrais por idade, sobrecarga, obesidade e desalinhamento articular.",
+        clin: "Dor mecânica, rigidez matinal curta, crepitação, limitação funcional. Piora com atividade, melhora com repouso.",
+        diag: "Clínico; RX pode mostrar redução do espaço articular e osteófitos.",
+        treat: "Perda de peso, fortalecimento muscular, fisioterapia, analgesia, infiltração em casos selecionados. Cirurgia em casos avançados refratários."
+      },
+
+      // Oncologia
+      {
+        id: uid(),
+        name: "Câncer do colo do útero",
+        category: "Oncologia",
+        path: "Transformação maligna relacionada a infecção persistente por HPV de alto risco. Evolução lenta a partir de lesões precursoras (NIC).",
+        clin: "Frequentemente assintomático no início. Sinais: sangramento pós-coito, corrimento fétido, sangramento intermenstrual. Avançado: dor pélvica, perda de peso.",
+        diag: "Rastreamento por citologia/HPV conforme protocolo. Confirmação por colposcopia e biópsia.",
+        treat: "Tratamento conforme estágio: excisão/ablação de lesões precursoras; cirurgia/radioterapia/quimioterapia em doença invasiva. Prevenção: vacina HPV + rastreamento."
+      },
+      {
+        id: uid(),
+        name: "Câncer de mama",
+        category: "Oncologia",
+        path: "Neoplasia epitelial mamária multifatorial com alterações genéticas/hormonais. Pode metastatizar via linfa e sangue.",
+        clin: "Nódulo duro, retração pele/mamilo, secreção sanguinolenta, linfonodo axilar. Pode ser assintomático (rastreamento).",
+        diag: "Imagem (mamografia/US) + biópsia para confirmação e subtipo. Estadiamento conforme achados.",
+        treat: "Cirurgia, radioterapia, hormonioterapia e/ou quimioterapia conforme estadiamento/subtipo. Seguimento e reabilitação."
+      },
+
+      // Gineco/Obst
+      {
+        id: uid(),
+        name: "Pré-eclâmpsia",
+        category: "Gineco/Obstetrícia",
+        path: "Disfunção placentária com liberação de mediadores que causam disfunção endotelial, vasoconstrição e lesão de órgãos; ocorre após 20 semanas.",
+        clin: "HAS nova na gestação com sinais de gravidade possíveis: cefaleia, escotomas, dor epigástrica, edema, dispneia, oligúria. Risco de eclâmpsia e HELLP.",
+        diag: "PA + proteinúria e/ou disfunção orgânica. Exames: hemograma, enzimas hepáticas, creatinina, proteinúria, avaliação fetal.",
+        treat: "Estratificar gravidade e idade gestacional. Controle pressórico, sulfato de magnésio em casos indicados, e decisão obstétrica (parto) como tratamento definitivo. Encaminhamento/urgência em sinais de gravidade."
+      },
+      {
+        id: uid(),
+        name: "Diabetes gestacional",
+        category: "Gineco/Obstetrícia",
+        path: "Intolerância à glicose diagnosticada na gestação por resistência insulínica aumentada por hormônios placentários.",
+        clin: "Geralmente assintomático. Riscos: macrossomia, distócia, hipoglicemia neonatal, pré-eclâmpsia.",
+        diag: "Triagem e confirmação com testes de glicemia/TOTG conforme protocolo pré-natal. Monitorização glicêmica.",
+        treat: "Dieta e atividade física + monitorização. Insulina quando metas não atingidas; alguns cenários usam alternativas conforme protocolos locais. Acompanhamento no pós-parto."
+      },
+
+      // Odonto
+      {
+        id: uid(),
+        name: "Cárie dentária",
+        category: "Odontologia",
+        path: "Doença biofilme-dependente: bactérias metabolizam carboidratos e produzem ácidos que desmineralizam esmalte/dentina. Fatores: dieta açucarada frequente, higiene, flúor, saliva.",
+        clin: "Lesão inicial branca opaca; evolução para cavitação, sensibilidade, dor; pode complicar com pulpite/abscesso.",
+        diag: "Exame clínico com boa iluminação e, quando indicado, radiografias interproximais. Avaliar risco de cárie.",
+        treat: "Prevenção e controle do risco (flúor, higiene, dieta). Lesões iniciais: remineralização e selantes. Cavitadas: restauração. Complicações: endo/exodontia conforme caso."
+      },
+      {
+        id: uid(),
+        name: "Doença periodontal (gengivite/periodontite)",
+        category: "Odontologia",
+        path: "Resposta inflamatória ao biofilme levando a destruição do periodonto em predispostos. Tabagismo e DM pioram. Pode haver impacto sistêmico via inflamação.",
+        clin: "Sangramento gengival, halitose, retração, mobilidade, perda óssea em periodontite. Geralmente indolor no início.",
+        diag: "Sondagem periodontal, sangramento, profundidade, inserção, radiografias para osso alveolar.",
+        treat: "Raspagem/alisamento, controle de placa, orientação e manutenção periódica. Adjuvantes conforme caso. Tratar fatores de risco (tabagismo, DM)."
+      }
+    ];
+
+    // Completa até 100 com “esqueleto” (editável).
+    const NAMES_100 = [
+      // (Já temos algumas preenchidas acima; aqui vai a lista total-alvo)
+      // Cardiovascular
+      ["Infarto agudo do miocárdio (IAM)", "Cardiovascular"],
+      ["Síndrome coronariana aguda sem supra (SCASSST)", "Cardiovascular"],
+      ["AVC hemorrágico", "Neurológico"],
+      ["Trombose venosa profunda (TVP)", "Hematologia"],
+      ["Embolia pulmonar (TEP)", "Cardiovascular"],
+      ["Doença arterial periférica", "Cardiovascular"],
+      ["Febre reumática", "Cardiovascular"],
+      ["Endocardite infecciosa", "Cardiovascular"],
+      // Respiratório
+      ["Bronquite aguda", "Respiratório"],
+      ["Sinusite aguda", "Oftalmo/ORL"],
+      ["Faringoamigdalite", "Oftalmo/ORL"],
+      ["Otite média aguda", "Oftalmo/ORL"],
+      ["Rinite alérgica", "Respiratório"],
+      // Gastro/Hepático
+      ["Úlcera péptica", "Gastrointestinal/Hepático"],
+      ["Gastrite", "Gastrointestinal/Hepático"],
+      ["Síndrome do intestino irritável (SII)", "Gastrointestinal/Hepático"],
+      ["Constipação crônica", "Gastrointestinal/Hepático"],
+      ["Hemorroidas", "Gastrointestinal/Hepático"],
+      ["Colelitíase (cálculo biliar)", "Gastrointestinal/Hepático"],
+      ["Colecistite aguda", "Gastrointestinal/Hepático"],
+      ["Pancreatite aguda", "Gastrointestinal/Hepático"],
+      ["Apendicite", "Gastrointestinal/Hepático"],
+      ["Hepatite B", "Gastrointestinal/Hepático"],
+      ["Hepatite C", "Gastrointestinal/Hepático"],
+      ["Cirrose hepática", "Gastrointestinal/Hepático"],
+      // Geniturinário
+      ["Prostatite", "Geniturinário"],
+      ["Disfunção erétil", "Geniturinário"],
+      ["Doença renal crônica (DRC)", "Geniturinário"],
+      ["Incontinência urinária", "Geniturinário"],
+      // Endócrino/Metabólico
+      ["Diabetes mellitus tipo 1 (DM1)", "Endócrino/Metabólico"],
+      ["Hipotireoidismo", "Endócrino/Metabólico"],
+      ["Hipertireoidismo", "Endócrino/Metabólico"],
+      ["Gota", "Ortopedia/Reumato"],
+      ["Osteoporose", "Ortopedia/Reumato"],
+      // Infeccioso / IST
+      ["Zika", "Infeccioso"],
+      ["Leptospirose", "Infeccioso"],
+      ["Malária", "Infeccioso"],
+      ["Doença de Chagas", "Infeccioso"],
+      ["Leishmaniose tegumentar", "Infeccioso"],
+      ["Leishmaniose visceral", "Infeccioso"],
+      ["Hanseníase", "Infeccioso"],
+      ["Esquistossomose", "Infeccioso"],
+      ["Hepatite A", "Infeccioso"],
+      ["Gonorreia", "Infeccioso"],
+      ["Clamídia (infecção por Chlamydia)", "Infeccioso"],
+      ["HPV (infecção)", "Infeccioso"],
+      ["Candidíase vulvovaginal", "Gineco/Obstetrícia"],
+      ["Vaginose bacteriana", "Gineco/Obstetrícia"],
+      ["Doença inflamatória pélvica (DIP)", "Gineco/Obstetrícia"],
+      // Neuro / Dor
+      ["Cefaleia tensional", "Neurológico"],
+      ["Demência (Alzheimer)", "Neurológico"],
+      // Saúde mental
+      ["Transtorno bipolar", "Saúde mental"],
+      ["Esquizofrenia", "Saúde mental"],
+      ["Transtorno por uso de álcool", "Saúde mental"],
+      ["Dependência de tabaco", "Saúde mental"],
+      // Ortopedia / Reumato
+      ["Artrite reumatoide", "Ortopedia/Reumato"],
+      ["Fibromialgia", "Ortopedia/Reumato"],
+      ["Tendinite/bursite (ombro)", "Ortopedia/Reumato"],
+      // Dermato
+      ["Dermatite atópica", "Dermato"],
+      ["Impetigo", "Dermato"],
+      ["Celulite bacteriana (pele)", "Dermato"],
+      ["Escabiose", "Dermato"],
+      ["Tinea (micose superficial)", "Dermato"],
+      // Oftalmo/ORL
+      ["Conjuntivite", "Oftalmo/ORL"],
+      ["Catarata", "Oftalmo/ORL"],
+      ["Glaucoma", "Oftalmo/ORL"],
+      // Hemato
+      ["Anemia ferropriva", "Hematologia"],
+      ["Anemia megaloblástica (B12/folato)", "Hematologia"],
+      ["Anemia falciforme", "Hematologia"],
+      // Onco
+      ["Câncer de próstata", "Oncologia"],
+      ["Câncer colorretal", "Oncologia"],
+      ["Câncer de pulmão", "Oncologia"],
+      ["Câncer de estômago", "Oncologia"],
+      ["Câncer de pele (não melanoma)", "Oncologia"],
+      ["Câncer de tireoide", "Oncologia"],
+      // Gineco/Obst
+      ["Sangramento uterino anormal (SUA)", "Gineco/Obstetrícia"],
+      ["Endometriose", "Gineco/Obstetrícia"],
+      ["SOP (síndrome dos ovários policísticos)", "Gineco/Obstetrícia"],
+      ["IST: tricomoníase", "Gineco/Obstetrícia"],
+      ["Menopausa — síndrome climatérica", "Gineco/Obstetrícia"],
+      ["Anemia na gestação", "Gineco/Obstetrícia"],
+      ["Hemorragia pós-parto", "Gineco/Obstetrícia"],
+      // Odonto
+      ["Pulpite/abscesso dentário", "Odontologia"],
+      ["Trauma dentário (fratura/luxação)", "Odontologia"]
+    ];
+
+    // Ajusta para exatamente 100 itens (seed + skeletons até 100)
+    function buildDefault(){
+      // Começa com os preenchidos
+      const base = JSON.parse(JSON.stringify(SEED));
+
+      // Adiciona nomes faltantes sem duplicar (por nome)
+      const existingNames = new Set(base.map(d => d.name.toLowerCase().trim()));
+      for(const [nm, cat] of NAMES_100){
+        if(base.length >= 100) break;
+        if(existingNames.has(nm.toLowerCase().trim())) continue;
+        base.push({
+          id: uid(),
+          name: nm,
+          category: cat,
+          path: "",
+          clin: "",
+          diag: "",
+          treat: ""
+        });
+        existingNames.add(nm.toLowerCase().trim());
+      }
+
+      // Se ainda não deu 100, preenche com condições comuns de APS (genérico)
+      const fillers = [
+        ["Bronquiolite (criança)", "Respiratório"],
+        ["Pneumonia aspirativa", "Respiratório"],
+        ["Rinite/sinusite crônica", "Oftalmo/ORL"],
+        ["Asma na infância", "Respiratório"],
+        ["Insônia", "Saúde mental"],
+        ["Transtorno do pânico", "Saúde mental"],
+        ["Queimaduras (1º/2º grau)", "Dermato"],
+        ["Úlcera venosa", "Dermato"],
+        ["Varizes", "Cardiovascular"],
+        ["Hérnia inguinal", "Gastrointestinal/Hepático"],
+        ["Hérnia umbilical", "Gastrointestinal/Hepático"],
+        ["Refluxo laringofaríngeo", "Oftalmo/ORL"],
+        ["Otite externa", "Oftalmo/ORL"],
+        ["Amigdalite recorrente", "Oftalmo/ORL"],
+        ["Dermatite de contato", "Dermato"],
+        ["Urticária", "Dermato"],
+        ["Acne", "Dermato"],
+        ["Herpes zóster", "Infeccioso"],
+        ["Herpes simples", "Infeccioso"],
+        ["Varicela", "Infeccioso"],
+        ["Sarampo", "Infeccioso"],
+        ["Coqueluche", "Infeccioso"],
+        ["Meningite (suspeita)", "Infeccioso"],
+        ["Sepse (síndrome)", "Infeccioso"],
+        ["Hipoglicemia", "Endócrino/Metabólico"],
+        ["Cetoacidose diabética (emergência)", "Endócrino/Metabólico"],
+        ["Hipertensão na gestação", "Gineco/Obstetrícia"],
+        ["Infecção puerperal", "Gineco/Obstetrícia"],
+        ["ITU na gestação", "Gineco/Obstetrícia"],
+        ["Asfixia perinatal (noções)", "Gineco/Obstetrícia"]
+      ];
+      let i = 0;
+      while(base.length < 100 && i < fillers.length){
+        const [nm, cat] = fillers[i++];
+        if(existingNames.has(nm.toLowerCase().trim())) continue;
+        base.push({ id: uid(), name: nm, category: cat, path:"", clin:"", diag:"", treat:"" });
+      }
+      // Se ainda faltar por algum motivo:
+      while(base.length < 100){
+        base.push({ id: uid(), name: "Condição clínica "+(base.length+1), category:"Infeccioso", path:"", clin:"", diag:"", treat:"" });
+      }
+      return base;
+    }
+
+    function loadDB(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if(!raw) return buildDefault();
+        const db = JSON.parse(raw);
+        if(!Array.isArray(db) || db.length < 10) return buildDefault();
+        return db;
+      }catch(e){
+        return buildDefault();
+      }
+    }
+
+    function saveDB(){
+      localStorage.setItem(LS_KEY, JSON.stringify(DB));
+      localStorage.setItem(LS_KEY+"_LAST", nowISO());
+      document.getElementById("lastSaved").textContent = "Último salvamento: " + new Date().toLocaleString();
+    }
+
+    let DB = loadDB();
+    let currentId = null;
+
+    // UI refs
+    const elItems = document.getElementById("items");
+    const elCount = document.getElementById("count");
+    const elQ = document.getElementById("q");
+    const elCat = document.getElementById("cat");
+
+    const edTitle = document.getElementById("edTitle");
+    const edCat = document.getElementById("edCat");
+    const edId = document.getElementById("edId");
+
+    const fName = document.getElementById("name");
+    const fCategory = document.getElementById("category");
+    const fPath = document.getElementById("path");
+    const fClin = document.getElementById("clin");
+    const fDiag = document.getElementById("diag");
+    const fTreat = document.getElementById("treat");
+
+    function normalize(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+    function filtered(){
+      const q = normalize(elQ.value.trim());
+      const cat = elCat.value.trim();
+      return DB.filter(d => {
+        const okCat = !cat || d.category === cat;
+        if(!okCat) return false;
+        if(!q) return true;
+        const hay = normalize(d.name + " " + d.category + " " + (d.path||"") + " " + (d.clin||"") + " " + (d.diag||"") + " " + (d.treat||""));
+        return hay.includes(q);
+      }).sort((a,b)=> a.name.localeCompare(b.name, "pt-BR"));
+    }
+
+    function renderList(){
+      const arr = filtered();
+      elCount.textContent = arr.length + " / " + DB.length;
+      elItems.innerHTML = "";
+
+      for(const d of arr){
+        const div = document.createElement("div");
+        div.className = "item" + (d.id === currentId ? " active" : "");
+        div.onclick = () => select(d.id);
+
+        const tag = document.createElement("div");
+        tag.className = "tag";
+        tag.textContent = d.category;
+
+        const wrap = document.createElement("div");
+        const h = document.createElement("p");
+        h.className = "itemTitle";
+        h.textContent = d.name;
+        const sub = document.createElement("p");
+        sub.className = "itemSub";
+        const filled = [d.path,d.clin,d.diag,d.treat].filter(x => (x||"").trim().length > 0).length;
+        sub.textContent = filled ? `Conteúdo: ${filled}/4 seções preenchidas` : "Conteúdo: vazio (pronto pra preencher)";
+        wrap.appendChild(h); wrap.appendChild(sub);
+
+        div.appendChild(tag);
+        div.appendChild(wrap);
+        elItems.appendChild(div);
+      }
+    }
+
+    function getById(id){ return DB.find(d => d.id === id) || null; }
+
+    function select(id){
+      const d = getById(id);
+      if(!d) return;
+      currentId = id;
+
+      edTitle.textContent = d.name;
+      edCat.textContent = d.category || "—";
+      edId.textContent = d.id;
+
+      fName.value = d.name || "";
+      fCategory.value = d.category || "Infeccioso";
+      fPath.value = d.path || "";
+      fClin.value = d.clin || "";
+      fDiag.value = d.diag || "";
+      fTreat.value = d.treat || "";
+
+      renderList();
+    }
+
+    function commit(){
+      if(!currentId) return;
+      const d = getById(currentId);
+      if(!d) return;
+
+      d.name = fName.value.trim() || d.name;
+      d.category = fCategory.value;
+      d.path = fPath.value;
+      d.clin = fClin.value;
+      d.diag = fDiag.value;
+      d.treat = fTreat.value;
+
+      edTitle.textContent = d.name;
+      edCat.textContent = d.category;
+
+      saveDB();
+      renderList();
+    }
+
+    // Autosave leve (debounce)
+    let saveTimer = null;
+    function scheduleSave(){
+      if(!currentId) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        commit();
+        toast("Salvo ✔");
+      }, 650);
+    }
+
+    [fName,fCategory,fPath,fClin,fDiag,fTreat].forEach(el => {
+      el.addEventListener("input", scheduleSave);
+      el.addEventListener("change", scheduleSave);
+    });
+
+    elQ.addEventListener("input", renderList);
+    elCat.addEventListener("change", renderList);
+
+    document.getElementById("btnSave").onclick = () => { commit(); toast("Salvo ✔"); };
+    document.getElementById("btnClear").onclick = () => {
+      if(!currentId) return;
+      fPath.value=""; fClin.value=""; fDiag.value=""; fTreat.value="";
+      scheduleSave();
+      toast("Campos limpos");
+    };
+
+    document.getElementById("btnNew").onclick = () => {
+      const d = { id: uid(), name:"Nova condição", category:"Infeccioso", path:"", clin:"", diag:"", treat:"" };
+      DB.push(d);
+      saveDB();
+      renderList();
+      select(d.id);
+      toast("Nova condição criada");
+    };
+
+    document.getElementById("btnDup").onclick = () => {
+      if(!currentId) return;
+      const d = getById(currentId);
+      if(!d) return;
+      const copy = JSON.parse(JSON.stringify(d));
+      copy.id = uid();
+      copy.name = d.name + " (cópia)";
+      DB.push(copy);
+      saveDB();
+      renderList();
+      select(copy.id);
+      toast("Duplicado");
+    };
+
+    document.getElementById("btnDel").onclick = () => {
+      if(!currentId) return;
+      const d = getById(currentId);
+      if(!d) return;
+      if(!confirm(`Excluir "${d.name}"?`)) return;
+      DB = DB.filter(x => x.id !== currentId);
+      currentId = null;
+      saveDB();
+      renderList();
+      edTitle.textContent = "Selecione uma doença";
+      edCat.textContent = "—";
+      edId.textContent = "—";
+      [fName,fPath,fClin,fDiag,fTreat].forEach(x => x.value = "");
+      toast("Excluída");
+    };
+
+    document.getElementById("btnPrint").onclick = () => window.print();
+
+    document.getElementById("btnExport").onclick = () => {
+      const data = JSON.stringify(DB, null, 2);
+      const blob = new Blob([data], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "btx-notebook.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("Exportado JSON");
+    };
+
+    document.getElementById("btnImport").onclick = () => {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "application/json";
+      inp.onchange = () => {
+        const file = inp.files && inp.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try{
+            const parsed = JSON.parse(reader.result);
+            if(!Array.isArray(parsed)) throw new Error("JSON inválido");
+            // Sanitiza entradas
+            const cleaned = parsed
+              .filter(x => x && typeof x === "object")
+              .map(x => ({
+                id: (x.id && String(x.id)) || uid(),
+                name: (x.name && String(x.name)) || "Sem nome",
+                category: (x.category && String(x.category)) || "Infeccioso",
+                path: (x.path && String(x.path)) || "",
+                clin: (x.clin && String(x.clin)) || "",
+                diag: (x.diag && String(x.diag)) || "",
+                treat: (x.treat && String(x.treat)) || ""
+              }));
+            if(cleaned.length < 10) throw new Error("Poucos itens no JSON");
+            DB = cleaned;
+            currentId = null;
+            saveDB();
+            renderList();
+            toast("Importado com sucesso");
+          }catch(e){
+            alert("Falha ao importar: " + e.message);
+          }
+        };
+        reader.readAsText(file);
+      };
+      inp.click();
+    };
+
+    document.getElementById("btnReset").onclick = () => {
+      if(!confirm("Resetar para o padrão (vai sobrescrever tudo)?")) return;
+      DB = buildDefault();
+      currentId = null;
+      saveDB();
+      renderList();
+      toast("Reset feito");
+    };
+
+    // boot
+    renderList();
+    // auto-select primeiro item
+    if(DB.length) select(filtered()[0]?.id || DB[0].id);
+    // last saved
+    const last = localStorage.getItem(LS_KEY+"_LAST");
+    if(last){
+      document.getElementById("lastSaved").textContent = "Último salvamento: " + new Date(last).toLocaleString();
+    }else{
+      document.getElementById("lastSaved").textContent = "Último salvamento: —";
+    }
+  </script>
+</body>
+</html>
